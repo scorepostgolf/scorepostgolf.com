@@ -20,7 +20,7 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
 <style>
 .top{background:#161513;color:#efece7;padding:14px clamp(16px,4vw,40px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .mark{display:flex;align-items:center;gap:12px;text-decoration:none}
@@ -72,10 +72,6 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
       <div class="file"><input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button class="btn" type="button" id="logoX">Use monogram</button></div>
       <p class="note">No logo yet? The app draws a varsity monogram from the school's initials.</p>
     </div>
-    <div class="f" style="margin:14px 0 0"><label>Plan</label>
-      <div class="seg"><label><input type="radio" name="plan" id="planFree" value="free">Free</label><label><input type="radio" name="plan" id="planPro" value="pro">Pro · $99/season</label></div>
-      <p class="note" id="planNote"></p>
-    </div>
   </section>
 
   <section class="card" aria-labelledby="h-match">
@@ -123,13 +119,9 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tabs em{font-style:normal;font-size:11px;font-weight:700;background:var(--acc);color:#fff;border-radius:999px;padding:2px 7px}
 .stage{position:relative;background:#0c0b0a;border-radius:14px;padding:clamp(10px,2vw,22px);display:flex;justify-content:center}
 .stage canvas{display:block;width:100%;max-width:520px;height:auto;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .stage.tall canvas{max-width:380px}
-.lock{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(12,11,10,.72);color:#fff;border-radius:14px;padding:24px;flex-direction:column;gap:12px}
-.lock.on{display:flex}
-.lock b{font:800 30px/1.1 "Barlow Condensed",sans-serif}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .acts .note{margin:0}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:9;flex-direction:column;gap:12px;color:#fff;text-align:center}
@@ -140,20 +132,90 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
   <div class="tabs" role="group" aria-label="Graphic type" id="tabs"></div>
   <div class="stage" id="stage">
     <canvas id="cv" width="1080" height="1350" role="img" aria-label="Graphic preview"></canvas>
-    <div class="lock" id="lock"><b>Medalist posts and Stories are Pro</b><span>Switch the plan to Pro to unlock every graphic and remove the watermark.</span><button class="btn main" type="button" id="goPro">Try Pro</button></div>
-  </div>
+      </div>
   <div class="acts"><button class="btn main" type="button" id="dl">Save image</button><p class="note" id="dlNote">Sample team. Replace the details with yours.</p></div>
+  <p class="acc" style="margin-top:14px">Scorepost unlocked on this device. <button type="button" id="gout">Remove code</button></p>
 </div>
 </main>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-label="Save image"><img id="dlgImg" alt="Finished graphic"><span>Press and hold the image (or right-click) to save it.</span><button class="btn" type="button" id="dlgX" style="color:#161513;background:#fff">Close</button></div>
 
+<style>
+.gate{position:fixed;inset:0;z-index:20;display:none;overflow:auto;background:rgba(14,13,12,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#efece7;padding:clamp(20px,5vw,56px) 18px}
+.gate.on{display:block}
+body.locked main{filter:blur(6px);pointer-events:none;user-select:none}
+.gbox{max-width:560px;margin:0 auto}
+.gbox img.lg{height:30px;width:auto;display:block;margin-bottom:28px}
+.gbox h1{font:800 clamp(38px,8vw,58px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.gbox>p{color:#c9c4bb;margin:12px 0 22px;font-size:17px}
+.inc{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px}
+.inc li{padding-left:28px;position:relative}
+.inc li::before{content:"";position:absolute;left:2px;top:7px;width:14px;height:8px;border-left:3px solid #efece7;border-bottom:3px solid #efece7;transform:rotate(-45deg)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:480px){.plans{grid-template-columns:1fr}}
+.pc{border:1px solid #4a4540;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.pc b{font:800 44px/1 "Barlow Condensed",sans-serif}
+.pc b small{font:500 15px "Schibsted Grotesk",sans-serif;color:#a8a39b}
+.pc span{font-weight:700}.pc em{font-style:normal;color:#a8a39b;font-size:14px}
+.gbtn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:11px;background:#efece7;color:#161513;font-weight:700;text-decoration:none;font-size:17px;margin-bottom:8px}
+.gsmall{font-size:14px;color:#a8a39b;margin:0 0 26px}
+.gcode{border-top:1px solid #3a3632;padding-top:22px}
+.gcode label{color:#c9c4bb;font-size:14px}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.grow input{height:50px;border-radius:10px;border:1px solid #4a4540;background:#1d1b19;color:#efece7;padding:0 14px;font:700 18px/1 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;width:100%}
+.grow button{height:50px;padding:0 20px;border-radius:10px;border:0;background:#c8371e;color:#fff;font-weight:700;cursor:pointer}
+#gmsg{min-height:22px;font-size:14px;margin:8px 0 0;color:#f0a090}
+.acc{font-size:13px;color:var(--mute)}
+.acc button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+</style>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gh">
+  <div class="gbox">
+    <img class="lg" src="/brand/sp-white.svg" alt="Scorepost" width="125" height="30">
+    <h1 id="gh">Every result, posted like a pro</h1>
+    <p>Enter your scores once. Scorepost does the math and builds every post in your team colors.</p>
+    <ul class="inc">
+      <li>Results posts, medalist posts and Instagram Stories</li>
+      <li>Your school colors and logo on everything</li>
+      <li>Team totals and medalist worked out for you</li>
+      <li>Unlimited posts, all season, on any phone or computer</li>
+    </ul>
+    <div class="plans">
+      <div class="pc"><b>$99 <small>/ season</small></b><span>One team</span><em>Boys or girls</em></div>
+      <div class="pc"><b>$149 <small>/ year</small></b><span>Program pass</span><em>Boys and girls teams</em></div>
+    </div>
+    <a class="gbtn" id="gbuy" href="mailto:hello@scorepostgolf.com?subject=Get%20Scorepost%20for%20my%20team">Get Scorepost</a>
+    <p class="gsmall">After you pay, we email you an unlock code.</p>
+    <form class="gcode" id="gform">
+      <label for="gin">Already have a code?</label>
+      <div class="grow"><input id="gin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SP-XXXX-XXXX"><button type="submit">Unlock</button></div>
+      <p id="gmsg" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={school:'Cedar Ridge',team:'Boys Golf',c1:'#0F3D2E',c2:'#C9A227',plan:'pro',ev:'Lakeview Invitational',course:'Hawthorne Hills GC',date:'2027-04-16',par:72,count:4,place:'2nd of 12',
+const DEF={school:'Cedar Ridge',team:'Boys Golf',c1:'#0F3D2E',c2:'#C9A227',ev:'Lakeview Invitational',course:'Hawthorne Hills GC',date:'2027-04-16',par:72,count:4,place:'2nd of 12',
   roster:['Owen Brandt','Lucas Meyer','Jack Thiel','Sam Kowalski','Ben Ortega'],scores:['72','76','78','79','84'],logo:null,tab:'results'};
 const PRESETS=[['#0F3D2E','#C9A227'],['#13294B','#E87722'],['#7A1F2B','#F2F2F2'],['#1F1F1F','#D4AF37'],['#4B2E83','#FFFFFF'],['#0B5394','#FFD23F']];
 let S, photo=null, logoImg=null, dlcap=null;
+
+/* ---------- unlock ---------- */
+const CODES=[["e26950315aff7287cca9022a033413896a0b234103450d7a9b348b9dc8362685","2027-07-31"],["81ce3f4011f61a3a6fa58f4b738970378dd509d37ddf2247c6a35dc379572a11","2027-07-31"],["44ad5574245fa510636ccf22887636411fe3dcbc5f125aa600e61b2574f63b5d","2027-07-31"],["6ad6e63a1289153485d82c3cd853ff7265d796b1d6dbccba4c3bfeb462731f9b","2027-07-31"],["a69db764794e7c789a8bb6f83bf2b42e5ffcfea3c7ccaec57318df6ba260b7c9","2027-07-31"],["95ff044abc4a0164ac9d112e92e50c21f7ade4d6da71480ebe828aa8e71bd816","2027-07-31"],["f87aeada449db7c93e339c3125d6f72f1741dbdf5b86cb9384616a99a82d8333","2027-07-31"],["a4fa416fa4c31a0e8275fdc7923907c3d5c9dbe17543734068155d4144fcc053","2027-07-31"],["667064b2cb72568d5e6a841f37ea9061f862760335fc7d456c7a30da51011570","2027-07-31"],["c4378f09064695158e49f8dc413e8d528041919cca40165e1aebff3103008708","2027-07-31"],["571e9204b793247e8b5e3a18dc00eb77e05757769f1eff9aa4f670ce12de6c2d","2027-07-31"],["269f7e3f1e7b2f7697dd7609f7fbed421f25b829c004a19ed0619bf0fd8deb47","2027-07-31"],["fc32f721fa35c94735b493a2dab6de24a5c9bc65e65ac29a72cdc5ca887280db","2027-07-31"],["1c0772daf7225f066bbb1bcc09023c13d34c65d2437415980d270079b4a20c9e","2027-07-31"],["297f9277f24b5308f23bb8465add69b5051c01263d646b0991243eb8ee8b3f03","2027-07-31"],["0a6016f704d026bf4df516bc77b99110c6f522ef757cd2d4fdb361395892037d","2027-07-31"],["ff5f94dcb87530fc1fe609104bf104b906fd4c9beead4eb3f513812c67141e0b","2027-07-31"],["3cd67ae3d789a9261f3afc90c137f4f06b30fd50c9b1fc9fff0c5277f2e12895","2027-07-31"],["b02ad35f1ac433510e49fb099593f90df2b0bcbb23d7f098d9031a7dd769a311","2027-07-31"],["9adf55169a625a123c2fb74690f67b662ef61b92cff34259b298dc34b24c325a","2027-07-31"],["856878647f9f58b013ffdbb652aca99390d01c1d5844c32cac4512a90ab5ee35","2027-07-31"],["006218aa08090237385239b7b98e07fd6ec493b8e266065b296bbb119b2b910f","2027-07-31"],["7355f6ca5856dc248d6eb5b320b954c19851f1712cbde692bf1af73c47813d2b","2027-07-31"],["6a2d608d53b42e27c89af2f494705ed68b98f1653f09f67637632e916e717b34","2027-07-31"],["85d15b58c5c226aecc9fb97022271c36811dc0d27910a202b0e032c59e978bf1","2027-07-31"],["0cc094f5ee201a5d7aedb528f598a372ae2178ee3f01b37d8ed9d579b1fc161a","2027-07-31"],["5f6f0d563884487640cbdb4f24a00cf15b3f670cf49ea9015e25c4f56f3868f3","2027-07-31"],["12462dee39c18cda8aa999c951c2d40105c28ec82d5acef1d76980001aa28373","2027-07-31"],["b1b4ac58ee42bcd9cad191b898ad025f26e522b1949e875cd20a01beb141e458","2027-07-31"],["c8d6050cc230042a09e72a933dd7e1922f54b4aa092385109b8ccc6939cd6029","2027-07-31"],["9dc6bd657d860c231de785875afff617c3e6117b70ab2ea8c5d7075677f27fb4","2027-07-31"],["493aa0c328450cc73a55c4572bf762592266ea803246cf2f3c77df5e15b6cefc","2027-07-31"],["1746c4cb0707c90fe8a8f9d141b0cc69bb4cab2c5cd12774bd1f99f006b54c43","2027-07-31"],["f83943fe8ffc251d665f390bc2fefcfe05e34da3f958d842ada4ba5ce061dbb7","2027-07-31"],["9966dccb395d95cc9098ec33eed95a4c5daa2c18bca9a1a4cba6bacdd1144649","2027-07-31"],["dee93c46db638e1e55f96751537e431e0712317298c2dea27faa663379ace117","2027-07-31"],["35b50a9d978ad1f06e2dd834ea94793b05a06e4c951958d98fe7ab9f1d3e88af","2027-07-31"],["5eea8e308d3361eb5c1665beaf70a0e327eca459470a55dbc1001b5d7ad493f6","2027-07-31"],["20dacc4adf721955b0993011cf3efb62d12379c91bd037cc285931fc68875128","2027-07-31"],["69e0a7271fe451750824acd116849e1be5ce99798f879c180c9c56d838d537a6","2027-07-31"],["0084e0fbbe45cd9ecf42b5c0aa3e5f733fa766cab87a06b03e6ba3d4c1579791","2027-12-31"],["8a4d029834c3d94430f5ea9f2ebedf8b4434dfa3dba29892aa7828b319428090","2027-12-31"],["52dae979c7ad895a10aff853e15bafb7d1d2a9b71c6618455575d8e4f876d67c","2027-12-31"],["24dbd2a9a0c3000141f6b09c77ede8a5d213e5b08ea62910dbcfc43938125828","2027-12-31"],["db9e9b58e169f0e7bdc90aee0ef29ac21aaab33e45a6ad091e99e068685fe602","2027-12-31"],["293b6b12a2a52408313d0e7e0e7f4b4c8165cf45fe8bf8aa0be42fa339feb6c0","2027-12-31"],["63d49845e2f7a1b03cf2c37c24451a5ce56f4e1f8906f9da5768d39324e12e3f","2027-12-31"],["12eddce675c82a21ac486d2d6025415d11027de01e562dddf663e5327aab52e6","2027-12-31"],["ae940e0c4210b3f8125e9ad985b1de36278dad10332bc874c6884a0e362273b8","2027-12-31"],["fefebfad5c0cb69f167311a87027db429fce5bb251245fd8168660cb3d61c3db","2027-12-31"],["6d0ea21f88343f9b6d7b7ca391415cf8433c9c486990c75b3dbfaff8b07d9631","2027-12-31"],["23a10eda5dd780bdab286b65b8247728275b9408c3c0f9d4bafda39dcb0b8fb4","2027-12-31"],["39a2b687bcb327f1e0c5e281264e5bc6776a092eabe2d6a9df095252b70b25cc","2027-12-31"],["517c0a63e301c1ee16de42de1f086402d760b7d7a7f0bb7ccefbda587c6fd329","2027-12-31"],["b8eeb760a8ebcdddfcb28372e850cd489ba3310f99a74dd507c2516bb9fc711f","2027-12-31"],["bd3ec4111ca85f7edba8622dfa9b572aed10ecb0d43a915d614d2f797af3a4c4","2027-12-31"],["8d9942f884706f841bb2bd626693b7d21f452576965cfb50e0a18769797ff67b","2027-12-31"],["862650405a97f34544a828b45e149731576cd841a03668c0c77bd3ee95677ca9","2027-12-31"],["f85ec6af2754f7eecfb1374d269cd1307ab3b4d56d20890fc8bb4be91e633124","2027-12-31"],["54559a07b007ffb90f16142b12f376a932c35165e41851c381b3532ff2a8e2f4","2027-12-31"]];
+let unlocked=false;
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function codeOK(c){
+  const n=normCode(c);if(n.length!==10||!crypto?.subtle)return false;
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('scorepost-v1:'+n));
+  const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const today=new Date().toISOString().slice(0,10),e=CODES.find(r=>r[0]===h);
+  return !e?false:e[1]>=today?true:'expired';
+}
+function setLock(on){unlocked=!on;document.body.classList.toggle('locked',on);$('gate').classList.toggle('on',on);$('dl').disabled=on;}
+async function checkSaved(){let c=null;try{c=localStorage.getItem('sp-code')}catch(e){}setLock(!(c&&await codeOK(c)===true))}
+$('gform').addEventListener('submit',async e=>{e.preventDefault();const c=$('gin').value,r=await codeOK(c);
+  if(r===true){try{localStorage.setItem('sp-code',normCode(c))}catch(e){}$('gmsg').textContent='';setLock(false)}
+  else $('gmsg').textContent=r==='expired'?'That code has expired. Email hello@scorepostgolf.com to renew.':"That code didn't work. Check it and try again."});
 const BR={};['wordmark-white','wordmark-black'].forEach(k=>{const im=new Image();im.onload=()=>{BR[k]=im;if(S)change()};im.src='/brand/'+k+'.svg'});
 
 function load(){try{const t=JSON.parse(localStorage.getItem('sp-state')||'null');if(t&&t.roster)return Object.assign({},DEF,t)}catch(e){}return null}
@@ -164,18 +226,16 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>Object.assign({},S,{logo:null}));
   PRESETS.forEach(([a,b])=>{const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label','Colors '+a+' and '+b);bt.innerHTML='<span style="background:'+a+'"></span><span style="background:'+b+'"></span>';bt.onclick=()=>{S.c1=a;S.c2=b;fill();change()};$('presets').appendChild(bt)});
   if(S.logo){const im=new Image();im.onload=()=>{logoImg=im;change()};im.src=S.logo}
-  fill();bind();renderRoster();
+  fill();bind();renderRoster();checkSaved();
   Promise.all(['800 100px "Barlow Condensed"','italic 800 100px "Barlow Condensed"','700 100px "Barlow Condensed"','600 100px "Barlow Condensed"','600 30px Inter','500 30px Inter'].map(f=>document.fonts.load(f).catch(()=>{}))).then(change);
   change();
   (async()=>{try{dlcap=await window.claude?.use?.('downloads')}catch(e){dlcap=null}})();
 }
 
-function fill(){['school','team','c1','c2','ev','course','date','par','place'].forEach(k=>{$(k).value=S[k]});$('count').value=String(S.count);$(S.plan==='pro'?'planPro':'planFree').checked=true}
+function fill(){['school','team','c1','c2','ev','course','date','par','place'].forEach(k=>{$(k).value=S[k]});$('count').value=String(S.count)}
 
 function bind(){
   ['school','team','c1','c2','ev','course','date','par','place','count'].forEach(k=>$(k).addEventListener('input',()=>{S[k]=k==='par'||k==='count'?parseInt($(k).value,10)||0:$(k).value;change()}));
-  ['planFree','planPro'].forEach(id=>$(id).addEventListener('change',e=>{S.plan=e.target.value;change()}));
-  $('goPro').onclick=()=>{S.plan='pro';fill();change()};
   $('logo').addEventListener('change',e=>readImg(e.target.files[0],(url,im)=>{S.logo=url;logoImg=im;change()}));
   $('logoX').onclick=()=>{S.logo=null;logoImg=null;$('logo').value='';change()};
   $('photo').addEventListener('change',e=>readImg(e.target.files[0],(url,im)=>{photo=im;if(S.tab==='results')S.tab='medalist';change()}));
@@ -184,6 +244,7 @@ function bind(){
   $('roster').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const i=+b.dataset.x;S.roster.splice(i,1);S.scores.splice(i,1);renderRoster();change()});
   const add=()=>{const n=$('newp').value.trim();if(!n)return;S.roster.push(n);S.scores.push('');$('newp').value='';renderRoster();change();const ins=$('roster').querySelectorAll('input[type=number]');ins[ins.length-1]?.focus()};
   $('addp').onclick=add;$('newp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+  $('gout').onclick=()=>{try{localStorage.removeItem('sp-code')}catch(e){}$('gin').value='';setLock(true);$('gin').focus()};
   $('dl').onclick=saveImg;$('dlgX').onclick=()=>$('dlg').classList.remove('on');
 }
 
@@ -208,13 +269,12 @@ function change(redrawRoster){
   $('topar').textContent=c.L.length?fmt(c.toPar)+(c.full?'':' · needs '+S.count+' scores'):'';
   $('med').textContent=c.med?'Medalist: '+c.med.name+' ('+c.med.s+', '+fmt(c.med.s-(S.par||72))+')':'Enter scores to see the medalist';
   S.roster.forEach((_,i)=>{const t=$('pt'+i);if(!t)return;const p=c.L.find(q=>q.i===i);t.className='tag'+(p&&p.counts?' c':'');t.textContent=!p?'Not playing':p===c.med?'Medalist · counting':p.counts?'Counting':'Dropped score'});
-  $('planNote').textContent=S.plan==='pro'?'All graphics, no watermark.':'Results post only, with a small Scorepost mark.';
   renderTabs();save();requestAnimationFrame(draw);
 }
 
 const TABS=[['results','Results'],['medalist','Medalist'],['story','Story']];
 function renderTabs(){
-  $('tabs').innerHTML=TABS.map(([k,l])=>'<button type="button" data-t="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+(S.plan==='free'&&k!=='results'?'<em>Pro</em>':'')+'</button>').join('');
+  $('tabs').innerHTML=TABS.map(([k,l])=>'<button type="button" data-t="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+'</button>').join('');
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;change()});
 }
 
@@ -267,8 +327,6 @@ function medBar(c,x,y,w,h){
   const sw=txt(c.med.s+' ('+fmt(c.med.s-par)+')',x+w-32,y+h/2+14,{c:ink,w:800,s:40,al:'right'});
   txt('MEDALIST · '+c.med.name.toUpperCase(),x+32,y+h/2+14,{c:ink,w:800,s:40,ls:1,max:w-64-sw-24});
 }
-function freeMark(W,H){if(S.plan!=='free')return;const ink=on(S.c1),wm=BR[ink==='#ffffff'?'wordmark-white':'wordmark-black'];if(!wm){txt('Made with Scorepost',W/2,H-26,{c:ink,w:600,s:22,fam:'Inter',al:'center',a:.75});return}
-  ctx.save();ctx.globalAlpha=.8;ctx.font=F(500,22,'Inter');ctx.textAlign='left';ctx.fillStyle=ink;const t='Made with ',tw=ctx.measureText(t).width,wh=15,ww=wh*wm.width/wm.height,x0=W/2-(tw+ww)/2;ctx.fillText(t,x0,H-26);ctx.drawImage(wm,x0+tw,H-26-wh*.95,ww,wh);ctx.restore()}
 
 function drawResults(){
   const W=1080,H=1350,ink=on(S.c1),c=calc();cv.width=W;cv.height=H;
@@ -284,8 +342,7 @@ function drawResults(){
   if(S.place)txt(' · '+S.place.toUpperCase(),80+pw,990,{c:ink,w:600,s:52,a:.75,max:300});
   const rows=Math.min(c.L.length,7),rh=rows>5?Math.floor(380/rows):72;
   playerRows(c.L,480,690,520,rows,rh,ink);
-  medBar(c,80,H-80-104-(S.plan==='free'?20:0),W-160,104);
-  freeMark(W,H);
+  medBar(c,80,H-80-104,W-160,104);
 }
 function drawMedalist(){
   const W=1080,H=1350,ink=on(S.c1),c=calc(),par=S.par||72,ph=780;cv.width=W;cv.height=H;
@@ -303,8 +360,7 @@ function drawMedalist(){
     const bx2=72+sw+18+pw+56;
     if(bx2<W-260){txt('TEAM',bx2,ph+340,{c:ink,w:600,s:20,ls:3,fam:'Inter',a:.7});txt(c.total+(S.place?' · '+S.place.split(' ')[0].toUpperCase():''),bx2,ph+396,{c:ink,w:700,s:48,max:W-72-bx2})}
   }
-  txt(eventLine(true),72,H-(S.plan==='free'?70:52),{c:ink,w:500,s:28,fam:'Inter',a:.8,max:W-144});
-  freeMark(W,H);
+  txt(eventLine(true),72,H-52,{c:ink,w:500,s:28,fam:'Inter',a:.8,max:W-144});
 }
 function drawStory(){
   const W=1080,H=1920,ink=on(S.c1),c=calc(),ph=540;cv.width=W;cv.height=H;
@@ -321,20 +377,17 @@ function drawStory(){
   const tw=txt(c.L.length?String(c.total):'–',72,ph+770,{c:ink,w:800,s:190});
   const pw=txt(c.L.length?fmt(c.toPar):'',72+tw+30,ph+700,{c:ink,w:700,s:64});
   if(S.place)txt(S.place.toUpperCase(),72+tw+30,ph+770,{c:ink,w:600,s:52,a:.75,max:W-72-tw-30-80});
-  const rows=Math.min(c.L.length,6),y0=ph+810,barY=H-(S.plan==='free'?250:220),rh=Math.min(64,Math.floor((barY-24-y0)/Math.max(rows,1)));playerRows(c.L,80,y0,W-160,rows,rh,ink);
+  const rows=Math.min(c.L.length,6),y0=ph+810,barY=H-220,rh=Math.min(64,Math.floor((barY-24-y0)/Math.max(rows,1)));playerRows(c.L,80,y0,W-160,rows,rh,ink);
   medBar(c,80,barY,W-160,112);
-  freeMark(W,H-20);
 }
 function draw(){
-  const locked=S.plan==='free'&&S.tab!=='results';
-  $('lock').classList.toggle('on',locked);$('stage').classList.toggle('tall',S.tab==='story');
+  $('stage').classList.toggle('tall',S.tab==='story');
   ({results:drawResults,medalist:drawMedalist,story:drawStory}[S.tab]||drawResults)();
   cv.setAttribute('aria-label',S.tab+' graphic for '+teamLine());
-  $('dl').disabled=locked;
 }
 
 async function saveImg(){
-  if(S.plan==='free'&&S.tab!=='results')return;
+  if(!unlocked)return;
   const name=(teamLine()+' '+S.tab).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
   const url=cv.toDataURL('image/png');
   if(dlcap){try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await dlcap.save({filename:name,data:blob});$('dlNote').textContent='Saved '+name;return}catch(e){}}
