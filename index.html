@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scorepost · Golf graphics for high school teams</title>
+<meta name="description" content="Enter your scores. Get Instagram-ready graphics for your high school golf team.">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@1,112,800&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--mute:#6b6b6b;--line:#e6e6e6;--bg:#fff;--soft:#F5F2EC;--acc:#D9472B;--acc2:#B8361C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,5vw,40px)}
+.disp{font-family:Saira,Inter,sans-serif;font-style:italic;font-weight:800;font-stretch:112%;font-variation-settings:'wdth' 112;letter-spacing:-.02em;line-height:1;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:58px;padding:0 30px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:18px;text-decoration:none;border:2px solid var(--acc)}
+.btn:hover{background:var(--acc2);border-color:var(--acc2)}
+.btn.out{background:#fff;color:var(--ink);border-color:var(--ink)}
+.btn.out:hover{background:var(--soft)}
+
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{height:26px;width:auto}
+.nav .btn{height:44px;padding:0 20px;font-size:16px;border-radius:12px}
+
+.hero{padding:clamp(40px,7vw,88px) 0 clamp(56px,8vw,96px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(36px,6vw,80px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(52px,8vw,96px)}
+.hero p{font-size:clamp(19px,2vw,22px);color:var(--mute);margin:20px 0 32px;max-width:440px}
+.hero small{display:block;margin-top:14px;font-size:15px;color:var(--mute)}
+
+.post{container-type:inline-size;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#0F3D2E;color:#fff;font-family:"Barlow Condensed",sans-serif;box-shadow:0 30px 70px rgba(0,0,0,.18)}
+@media(max-width:860px){.post{max-width:420px;width:100%}}
+.post .in{height:100%;padding:7.4cqw;display:flex;flex-direction:column}
+.post .hd{display:flex;justify-content:space-between;font-weight:700;font-size:3.6cqw;letter-spacing:.14em}
+.post .hd span:last-child{color:#C9A227}
+.post .big{font-weight:800;font-size:18cqw;line-height:.86;margin-top:6cqw}
+.post .big span{color:#C9A227}
+.post .sub{font-family:Inter,sans-serif;font-size:3cqw;opacity:.6;margin-top:2.4cqw}
+.post .mid{display:flex;gap:6cqw;margin-top:7cqw}
+.post .lab{font-family:Inter,sans-serif;font-weight:600;font-size:2.2cqw;letter-spacing:.14em;color:#C9A227}
+.post .tot{font-weight:800;font-size:21cqw;line-height:.9}
+.post .par{font-weight:700;font-size:4.8cqw}
+.post .rows{flex:1}
+.post .r{display:flex;align-items:center;height:6.8cqw;border-bottom:.15cqw solid rgba(255,255,255,.16);font-size:3cqw}
+.post .r:last-child{border:0;opacity:.45}
+.post .r b{font-family:Inter,sans-serif;font-weight:600;flex:1}
+.post .r span{font-weight:700;font-size:4.2cqw}
+.post .bar{margin-top:auto;background:#C9A227;color:#1C1606;border-radius:.8cqw;padding:2.8cqw 3.2cqw;display:flex;justify-content:space-between;font-weight:800;font-size:3.9cqw;letter-spacing:.03em}
+
+section.s{padding:clamp(64px,9vw,104px) 0;border-top:1px solid var(--line)}
+section.s.tint{background:var(--soft);border-top:0}
+.s h2{font-size:clamp(38px,5vw,56px);text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px;text-align:center}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step .n{width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-family:Saira,sans-serif;font-style:italic;font-weight:800;font-size:24px}
+.step h3{font-size:22px;margin:0 0 4px}
+.step p{margin:0;color:var(--mute)}
+
+.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:760px;margin:48px auto 0}
+@media(max-width:700px){.prices{grid-template-columns:minmax(0,1fr)}}
+.price{background:#fff;border:2px solid var(--line);border-radius:20px;padding:32px;display:flex;flex-direction:column}
+.price.pro{background:var(--ink);color:#fff;border-color:var(--ink)}
+.price.pro p,.price.pro .amt small{color:#bdbdbd}
+.price h3{margin:0;font-size:20px}
+.price .amt{font-family:Saira,sans-serif;font-style:italic;font-weight:800;font-size:60px;line-height:1;margin:14px 0 6px}
+.price .amt small{font-family:Inter,sans-serif;font-style:normal;font-weight:500;font-size:17px;color:var(--mute)}
+.price p{margin:0 0 28px;color:var(--mute)}
+.price .btn{margin-top:auto;width:100%}
+.extra{text-align:center;color:var(--mute);font-size:16px;margin-top:28px}
+
+footer{border-top:1px solid var(--line);padding:36px 0;font-size:15px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Scorepost home"><img src="/brand/sp-black.svg" alt="Scorepost" width="108" height="26"></a>
+    <a class="btn" href="/app/">Try it free</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1 class="disp">Scores in.<br><span style="color:var(--acc)">Posts out.</span></h1>
+      <p>Instagram graphics for high school golf teams. Made in a minute.</p>
+      <a class="btn" href="/app/">Make a post free</a>
+      <small>Works on your phone. Nothing to download.</small>
+    </div>
+    <div class="post" role="img" aria-label="Sample results graphic: Cedar Ridge Boys Golf, team score 305">
+      <div class="in">
+        <div class="hd"><span>CEDAR RIDGE BOYS GOLF</span><span>APR 16</span></div>
+        <div class="big">FINAL<br><span>RESULTS</span></div>
+        <div class="sub">Lakeview Invitational</div>
+        <div class="mid">
+          <div style="width:34cqw"><div class="lab">TEAM SCORE</div><div class="tot">305</div><div class="par">+17 · 2ND</div></div>
+          <div class="rows">
+            <div class="r"><b>Owen Brandt</b><span>72</span></div>
+            <div class="r"><b>Lucas Meyer</b><span>76</span></div>
+            <div class="r"><b>Jack Thiel</b><span>78</span></div>
+            <div class="r"><b>Sam Kowalski</b><span>79</span></div>
+            <div class="r"><b>Ben Ortega</b><span>84</span></div>
+          </div>
+        </div>
+        <div class="bar"><span>MEDALIST · OWEN BRANDT</span><span>72 (E)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="wrap">
+    <h2 class="disp">How it works</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Add your team</h3><p>Colors and logo. Once.</p></div>
+      <div class="step"><div class="n">2</div><h3>Type the scores</h3><p>We do the math.</p></div>
+      <div class="step"><div class="n">3</div><h3>Save and post</h3><p>Ready for Instagram.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s tint">
+  <div class="wrap">
+    <h2 class="disp">Pricing</h2>
+    <div class="prices">
+      <div class="price">
+        <h3>Free</h3>
+        <div class="amt">$0</div>
+        <p>Results post, with a small Scorepost mark.</p>
+        <a class="btn out" href="/app/">Start free</a>
+      </div>
+      <div class="price pro">
+        <h3>Pro</h3>
+        <div class="amt">$99 <small>/ season</small></div>
+        <p>Every graphic, no mark. One team.</p>
+        <a class="btn" href="mailto:hello@scorepostgolf.com?subject=Scorepost%20Pro">Get Pro</a>
+      </div>
+    </div>
+    <p class="extra">Boys and girls teams: $149 a year. Schools can pay by invoice.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Scorepost home"><img src="/brand/sp-black.svg" alt="Scorepost" width="91" height="22"></a>
+    <span><a href="mailto:hello@scorepostgolf.com">hello@scorepostgolf.com</a> · <a href="https://instagram.com/scorepostgolf">Instagram</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scorepost golf graphics</title>
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="A working web app that turns a high school golf team's match scores into ready-to-post Instagram graphics. Coaches set up their team name, colors and logo, enter player scores, and the app calculates the team total from the counting scores and picks the medalist. It draws a results post, a medalist post and a Story in team colors that can be saved as images.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@500;600;700&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#22201d);--ink:light-dark(#161513,#efece7);--mute:light-dark(#5d5952,#a8a39b);--line:light-dark(#d6d2cb,#37332e);--acc:light-dark(#c8371e,#e2553b);--field:light-dark(#f6f4f1,#1b1917)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#161513;color:#efece7;padding:14px clamp(16px,4vw,40px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mark img{display:block;height:24px;width:auto}
+.top span{color:#a8a39b;font-size:14px}
+</style>
+<header class="top"><a class="mark" href="/" aria-label="Scorepost home"><img src="/brand/sp-white.svg" alt="Scorepost" width="100" height="24"></a><span>Enter scores once, get every post.</span></header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 48px;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:19px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 small{font-size:13px;font-weight:500;color:var(--mute)}
+label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:4px}
+.f{margin-bottom:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input[type=text],input[type=number],input[type=date],select{width:100%;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--field);padding:0 12px;font-size:16px}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--field);padding:4px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sw button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);cursor:pointer;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;padding:0}
+.sw button span{display:block;height:100%}
+.btn{height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-weight:600}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.file{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.file input{font-size:14px;max-width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;cursor:pointer;color:var(--ink);font-size:15px;font-weight:600}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:-3px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+<main class="wrap">
+<div>
+  <section class="card" aria-labelledby="h-team">
+    <h2 id="h-team">Team <small>set up once</small></h2>
+    <div class="row2">
+      <div class="f"><label for="school">School</label><input type="text" id="school"></div>
+      <div class="f"><label for="team">Team</label><input type="text" id="team"></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="c1">Main color</label><input type="color" id="c1"></div>
+      <div class="f"><label for="c2">Accent color</label><input type="color" id="c2"></div>
+    </div>
+    <div class="sw" id="presets" aria-label="Color presets"></div>
+    <div class="f" style="margin-top:14px"><label for="logo">Team logo</label>
+      <div class="file"><input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button class="btn" type="button" id="logoX">Use monogram</button></div>
+      <p class="note">No logo yet? The app draws a varsity monogram from the school's initials.</p>
+    </div>
+    <div class="f" style="margin:14px 0 0"><label>Plan</label>
+      <div class="seg"><label><input type="radio" name="plan" id="planFree" value="free">Free</label><label><input type="radio" name="plan" id="planPro" value="pro">Pro · $99/season</label></div>
+      <p class="note" id="planNote"></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-match">
+    <h2 id="h-match">Match</h2>
+    <div class="f"><label for="ev">Event</label><input type="text" id="ev"></div>
+    <div class="row2">
+      <div class="f"><label for="course">Course</label><input type="text" id="course"></div>
+      <div class="f"><label for="date">Date</label><input type="date" id="date"></div>
+    </div>
+    <div class="row3">
+      <div class="f"><label for="par">Par</label><input type="number" id="par" min="27" max="80" inputmode="numeric"></div>
+      <div class="f"><label for="count">Scores that count</label><select id="count"><option value="3">Best 3</option><option value="4">Best 4</option><option value="5">Best 5</option></select></div>
+      <div class="f"><label for="place">Team place</label><input type="text" id="place" placeholder="2nd of 12"></div>
+    </div>
+  </section>
+
+  <style>
+  .pl{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;align-items:center;margin-bottom:8px}
+  .pl input[type=number]{text-align:center;font-weight:700;font-size:18px}
+  .x{width:44px;height:44px;border-radius:9px;border:1px solid var(--line);background:none;cursor:pointer;color:var(--mute)}
+  .tag{font-size:12px;font-weight:600;color:var(--mute);margin:-4px 0 10px 2px}
+  .tag.c{color:light-dark(#1e6b45,#7fd0a3)}
+  .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
+  .sum{margin-top:14px;padding:14px;border-radius:10px;background:#161513;color:#efece7;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .sum b{font:800 40px/1 "Barlow Condensed",sans-serif}
+  .sum span{font-size:14px;color:#c9c4bb}
+  </style>
+  <section class="card" aria-labelledby="h-scores">
+    <h2 id="h-scores">Scores <small>leave blank if a player didn't play</small></h2>
+    <div id="roster"></div>
+    <div class="add"><input type="text" id="newp" placeholder="Add a player" aria-label="New player name"><button class="btn" type="button" id="addp">Add</button></div>
+    <div class="sum" aria-live="polite"><div><span>Team total</span><br><b id="tot">–</b> <span id="topar"></span></div><span id="med"></span></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-photo">
+    <h2 id="h-photo">Photo <small>for medalist and Story posts</small></h2>
+    <div class="file"><input type="file" id="photo" accept="image/png,image/jpeg,image/webp" aria-label="Player photo"><button class="btn" type="button" id="photoX">Remove</button></div>
+    <p class="note">A shot from behind or at a distance works best. Photos stay on this device.</p>
+  </section>
+</div>
+
+<style>
+.prev{position:sticky;top:16px}
+@media(max-width:860px){.prev{position:static}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs em{font-style:normal;font-size:11px;font-weight:700;background:var(--acc);color:#fff;border-radius:999px;padding:2px 7px}
+.stage{position:relative;background:#0c0b0a;border-radius:14px;padding:clamp(10px,2vw,22px);display:flex;justify-content:center}
+.stage canvas{display:block;width:100%;max-width:520px;height:auto;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.stage.tall canvas{max-width:380px}
+.lock{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(12,11,10,.72);color:#fff;border-radius:14px;padding:24px;flex-direction:column;gap:12px}
+.lock.on{display:flex}
+.lock b{font:800 30px/1.1 "Barlow Condensed",sans-serif}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.acts .note{margin:0}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:9;flex-direction:column;gap:12px;color:#fff;text-align:center}
+.dlg.on{display:flex}
+.dlg img{max-width:min(92vw,520px);max-height:76vh;border-radius:6px}
+</style>
+<div class="prev">
+  <div class="tabs" role="group" aria-label="Graphic type" id="tabs"></div>
+  <div class="stage" id="stage">
+    <canvas id="cv" width="1080" height="1350" role="img" aria-label="Graphic preview"></canvas>
+    <div class="lock" id="lock"><b>Medalist posts and Stories are Pro</b><span>Switch the plan to Pro to unlock every graphic and remove the watermark.</span><button class="btn main" type="button" id="goPro">Try Pro</button></div>
+  </div>
+  <div class="acts"><button class="btn main" type="button" id="dl">Save image</button><p class="note" id="dlNote">Sample team. Replace the details with yours.</p></div>
+</div>
+</main>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-label="Save image"><img id="dlgImg" alt="Finished graphic"><span>Press and hold the image (or right-click) to save it.</span><button class="btn" type="button" id="dlgX" style="color:#161513;background:#fff">Close</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={school:'Cedar Ridge',team:'Boys Golf',c1:'#0F3D2E',c2:'#C9A227',plan:'pro',ev:'Lakeview Invitational',course:'Hawthorne Hills GC',date:'2027-04-16',par:72,count:4,place:'2nd of 12',
+  roster:['Owen Brandt','Lucas Meyer','Jack Thiel','Sam Kowalski','Ben Ortega'],scores:['72','76','78','79','84'],logo:null,tab:'results'};
+const PRESETS=[['#0F3D2E','#C9A227'],['#13294B','#E87722'],['#7A1F2B','#F2F2F2'],['#1F1F1F','#D4AF37'],['#4B2E83','#FFFFFF'],['#0B5394','#FFD23F']];
+let S, photo=null, logoImg=null, dlcap=null;
+const BR={};['wordmark-white','wordmark-black'].forEach(k=>{const im=new Image();im.onload=()=>{BR[k]=im;if(S)change()};im.src='/brand/'+k+'.svg'});
+
+function load(){try{const t=JSON.parse(localStorage.getItem('sp-state')||'null');if(t&&t.roster)return Object.assign({},DEF,t)}catch(e){}return null}
+function save(){try{localStorage.setItem('sp-state',JSON.stringify(S))}catch(e){try{localStorage.setItem('sp-state',JSON.stringify(Object.assign({},S,{logo:null})))}catch(e2){}}}
+
+function start(data){
+  S=Object.assign({},DEF,load()||{},data&&data.roster?data:{});
+  window.claude?.hot?.snapshot?.(()=>Object.assign({},S,{logo:null}));
+  PRESETS.forEach(([a,b])=>{const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label','Colors '+a+' and '+b);bt.innerHTML='<span style="background:'+a+'"></span><span style="background:'+b+'"></span>';bt.onclick=()=>{S.c1=a;S.c2=b;fill();change()};$('presets').appendChild(bt)});
+  if(S.logo){const im=new Image();im.onload=()=>{logoImg=im;change()};im.src=S.logo}
+  fill();bind();renderRoster();
+  Promise.all(['800 100px "Barlow Condensed"','italic 800 100px "Barlow Condensed"','700 100px "Barlow Condensed"','600 100px "Barlow Condensed"','600 30px Inter','500 30px Inter'].map(f=>document.fonts.load(f).catch(()=>{}))).then(change);
+  change();
+  (async()=>{try{dlcap=await window.claude?.use?.('downloads')}catch(e){dlcap=null}})();
+}
+
+function fill(){['school','team','c1','c2','ev','course','date','par','place'].forEach(k=>{$(k).value=S[k]});$('count').value=String(S.count);$(S.plan==='pro'?'planPro':'planFree').checked=true}
+
+function bind(){
+  ['school','team','c1','c2','ev','course','date','par','place','count'].forEach(k=>$(k).addEventListener('input',()=>{S[k]=k==='par'||k==='count'?parseInt($(k).value,10)||0:$(k).value;change()}));
+  ['planFree','planPro'].forEach(id=>$(id).addEventListener('change',e=>{S.plan=e.target.value;change()}));
+  $('goPro').onclick=()=>{S.plan='pro';fill();change()};
+  $('logo').addEventListener('change',e=>readImg(e.target.files[0],(url,im)=>{S.logo=url;logoImg=im;change()}));
+  $('logoX').onclick=()=>{S.logo=null;logoImg=null;$('logo').value='';change()};
+  $('photo').addEventListener('change',e=>readImg(e.target.files[0],(url,im)=>{photo=im;if(S.tab==='results')S.tab='medalist';change()}));
+  $('photoX').onclick=()=>{photo=null;$('photo').value='';change()};
+  $('roster').addEventListener('input',e=>{const i=+e.target.dataset.i,k=e.target.dataset.k;if(isNaN(i))return;if(k==='n')S.roster[i]=e.target.value;else S.scores[i]=e.target.value;change(false)});
+  $('roster').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const i=+b.dataset.x;S.roster.splice(i,1);S.scores.splice(i,1);renderRoster();change()});
+  const add=()=>{const n=$('newp').value.trim();if(!n)return;S.roster.push(n);S.scores.push('');$('newp').value='';renderRoster();change();const ins=$('roster').querySelectorAll('input[type=number]');ins[ins.length-1]?.focus()};
+  $('addp').onclick=add;$('newp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+  $('dl').onclick=saveImg;$('dlgX').onclick=()=>$('dlg').classList.remove('on');
+}
+
+function readImg(file,cb){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>cb(r.result,im);im.src=r.result};r.readAsDataURL(file)}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderRoster(){
+  $('roster').innerHTML=S.roster.map((n,i)=>'<div class="pl"><input type="text" id="pn'+i+'" data-i="'+i+'" data-k="n" value="'+esc(n)+'" aria-label="Player '+(i+1)+' name"><input type="number" id="ps'+i+'" data-i="'+i+'" data-k="s" inputmode="numeric" min="20" max="160" value="'+esc(S.scores[i]??'')+'" aria-label="Score for '+esc(n||'player '+(i+1))+'"><button class="x" type="button" data-x="'+i+'" aria-label="Remove '+esc(n)+'">✕</button></div><p class="tag" id="pt'+i+'"></p>').join('');
+}
+
+function calc(){
+  const L=S.roster.map((name,i)=>({name:name||'Player '+(i+1),s:parseInt(S.scores[i],10),i})).filter(p=>!isNaN(p.s)).sort((a,b)=>a.s-b.s);
+  const n=Math.max(1,S.count||4),cnt=L.slice(0,n),total=cnt.reduce((t,p)=>t+p.s,0);
+  L.forEach((p,k)=>p.counts=k<n);
+  return{L,total,toPar:total-(S.par||72)*cnt.length,full:cnt.length===n,med:L[0]||null};
+}
+const fmt=d=>d===0?'E':d>0?'+'+d:String(d);
+
+function change(redrawRoster){
+  const c=calc();
+  $('tot').textContent=c.L.length?c.total:'–';
+  $('topar').textContent=c.L.length?fmt(c.toPar)+(c.full?'':' · needs '+S.count+' scores'):'';
+  $('med').textContent=c.med?'Medalist: '+c.med.name+' ('+c.med.s+', '+fmt(c.med.s-(S.par||72))+')':'Enter scores to see the medalist';
+  S.roster.forEach((_,i)=>{const t=$('pt'+i);if(!t)return;const p=c.L.find(q=>q.i===i);t.className='tag'+(p&&p.counts?' c':'');t.textContent=!p?'Not playing':p===c.med?'Medalist · counting':p.counts?'Counting':'Dropped score'});
+  $('planNote').textContent=S.plan==='pro'?'All graphics, no watermark.':'Results post only, with a small Scorepost mark.';
+  renderTabs();save();requestAnimationFrame(draw);
+}
+
+const TABS=[['results','Results'],['medalist','Medalist'],['story','Story']];
+function renderTabs(){
+  $('tabs').innerHTML=TABS.map(([k,l])=>'<button type="button" data-t="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+(S.plan==='free'&&k!=='results'?'<em>Pro</em>':'')+'</button>').join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;change()});
+}
+
+/* ---------- drawing ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+const F=(w,s,fam)=>w+' '+s+'px "'+(fam||'Barlow Condensed')+'", sans-serif';
+function lum(h){const n=parseInt(h.slice(1),16),f=c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4;return .2126*f((n>>16)/255)+.7152*f((n>>8&255)/255)+.0722*f((n&255)/255)}
+const on=h=>lum(h)>.45?'#15130f':'#ffffff';
+function fit(t,w,s,max,fam){ctx.font=F(w,s,fam);while(ctx.measureText(t).width>max&&s>12){s-=2;ctx.font=F(w,s,fam)}return s}
+function txt(t,x,y,opt){ctx.save();ctx.fillStyle=opt.c;ctx.globalAlpha=opt.a??1;ctx.textAlign=opt.al||'left';if('letterSpacing' in ctx)ctx.letterSpacing=(opt.ls||0)+'px';let s=opt.s;if(opt.max)s=fit(t,opt.w,s,opt.max,opt.fam);ctx.font=F(opt.w,s,opt.fam);ctx.fillText(t,x,y);const w=ctx.measureText(t).width;ctx.restore();return w}
+function initials(){const w=(S.school||'T').trim().split(/\s+/).filter(Boolean);return(w.length>1?w.slice(0,3).map(x=>x[0]):[w[0].slice(0,2)]).join('').toUpperCase()}
+let monoKey='',mono=null;
+function monogram(){
+  const k=initials()+S.c1+S.c2;if(k===monoKey&&mono)return mono;
+  const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d'),t=initials();
+  let s=360;x.font='italic 800 '+s+'px "Barlow Condensed", sans-serif';while(x.measureText(t).width>520&&s>60){s-=10;x.font='italic 800 '+s+'px "Barlow Condensed", sans-serif'}
+  x.textAlign='center';x.textBaseline='middle';x.lineJoin='miter';x.miterLimit=3;
+  const fillC=lum(S.c2)>.85&&lum(S.c1)<.2?S.c2:S.c2;
+  [[S.c1,58],['#ffffff',34]].forEach(([col,w])=>{x.strokeStyle=col;x.lineWidth=w;x.strokeText(t,320,250)});
+  x.fillStyle=fillC;x.fillText(t,320,250);x.strokeStyle=S.c1;x.lineWidth=4;x.strokeText(t,320,250);
+  monoKey=k;mono=c;return c;
+}
+const logo=()=>logoImg||monogram();
+function contain(img,x,y,mw,mh,al){const s=Math.min(mw/img.width,mh/img.height),w=img.width*s,h=img.height*s;ctx.drawImage(img,al==='center'?x-w/2:al==='right'?x-w:x,y+(mh-h)/2,w,h);return w}
+function cover(img,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const s=Math.max(w/img.width,h/img.height),iw=img.width*s,ih=img.height*s;ctx.drawImage(img,x+(w-iw)*.4,y+(h-ih)*.35,iw,ih);ctx.restore()}
+function rrect(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()}
+function dateStr(){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(S.date||'');if(!m)return'';return new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()}
+const teamLine=()=>((S.school||'')+' '+(S.team||'')).trim().toUpperCase();
+function eventLine(withDate){return[S.ev,S.course,withDate?dateStr().replace(/^(\w)(\w+)/,(a,b,c)=>b+c.toLowerCase()):''].filter(Boolean).join(' · ')}
+
+function header(W,y,ink){
+  const lw=contain(logo(),80,y,96,64);
+  txt(teamLine(),80+lw+20,y+46,{c:ink,w:700,s:34,ls:4,max:W-80-lw-20-80-150});
+  txt(dateStr(),W-80,y+44,{c:S.c2,w:600,s:30,ls:3,al:'right'});
+}
+function playerRows(L,x,y,w,rows,rh,ink){
+  L.slice(0,rows).forEach((p,k)=>{
+    const yy=y+k*rh;ctx.globalAlpha=1;
+    if(k<Math.min(rows,L.length)-1){ctx.fillStyle=ink;ctx.globalAlpha=.18;ctx.fillRect(x,yy+rh,w,1.5);ctx.globalAlpha=1}
+    const mid=yy+rh/2;
+    if(p.counts){ctx.fillStyle=S.c2;ctx.beginPath();ctx.arc(x+7,mid,7,0,7);ctx.fill()}else{ctx.strokeStyle=ink;ctx.globalAlpha=.55;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+7,mid,6,0,7);ctx.stroke();ctx.globalAlpha=1}
+    const a=p.counts?1:.6;
+    const sw=txt(String(p.s),x+w,mid+15,{c:ink,w:700,s:Math.min(44,rh*.62),al:'right',a});
+    let dw=0;if(!p.counts)dw=txt('DROP',x+w-sw-18,mid+7,{c:ink,w:600,s:18,ls:3,al:'right',fam:'Inter',a:.6})+18;
+    txt(p.name,x+30,mid+11,{c:ink,w:600,s:Math.min(30,rh*.44),fam:'Inter',a,max:w-30-sw-dw-24});
+  });
+}
+function medBar(c,x,y,w,h){
+  if(!c.med)return;rrect(x,y,w,h,6,S.c2);const ink=on(S.c2),par=S.par||72;
+  const sw=txt(c.med.s+' ('+fmt(c.med.s-par)+')',x+w-32,y+h/2+14,{c:ink,w:800,s:40,al:'right'});
+  txt('MEDALIST · '+c.med.name.toUpperCase(),x+32,y+h/2+14,{c:ink,w:800,s:40,ls:1,max:w-64-sw-24});
+}
+function freeMark(W,H){if(S.plan!=='free')return;const ink=on(S.c1),wm=BR[ink==='#ffffff'?'wordmark-white':'wordmark-black'];if(!wm){txt('Made with Scorepost',W/2,H-26,{c:ink,w:600,s:22,fam:'Inter',al:'center',a:.75});return}
+  ctx.save();ctx.globalAlpha=.8;ctx.font=F(500,22,'Inter');ctx.textAlign='left';ctx.fillStyle=ink;const t='Made with ',tw=ctx.measureText(t).width,wh=15,ww=wh*wm.width/wm.height,x0=W/2-(tw+ww)/2;ctx.fillText(t,x0,H-26);ctx.drawImage(wm,x0+tw,H-26-wh*.95,ww,wh);ctx.restore()}
+
+function drawResults(){
+  const W=1080,H=1350,ink=on(S.c1),c=calc();cv.width=W;cv.height=H;
+  ctx.fillStyle=S.c1;ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=.09;contain(logo(),W+110,150,640,480,'right');ctx.globalAlpha=1;
+  header(W,78,ink);
+  txt('FINAL',80,385,{c:ink,w:800,s:190});
+  txt('RESULTS',80,548,{c:S.c2,w:800,s:190});
+  txt(eventLine(false),80,612,{c:ink,w:500,s:30,fam:'Inter',a:.8,max:W-160});
+  txt('TEAM SCORE',80,722,{c:S.c2,w:600,s:22,ls:3,fam:'Inter'});
+  txt(c.L.length?String(c.total):'–',72,920,{c:ink,w:800,s:220});
+  const pw=txt(c.L.length?fmt(c.toPar):'',80,990,{c:ink,w:700,s:52});
+  if(S.place)txt(' · '+S.place.toUpperCase(),80+pw,990,{c:ink,w:600,s:52,a:.75,max:300});
+  const rows=Math.min(c.L.length,7),rh=rows>5?Math.floor(380/rows):72;
+  playerRows(c.L,480,690,520,rows,rh,ink);
+  medBar(c,80,H-80-104-(S.plan==='free'?20:0),W-160,104);
+  freeMark(W,H);
+}
+function drawMedalist(){
+  const W=1080,H=1350,ink=on(S.c1),c=calc(),par=S.par||72,ph=780;cv.width=W;cv.height=H;
+  ctx.fillStyle=S.c1;ctx.fillRect(0,0,W,H);
+  if(photo)cover(photo,0,0,W,ph);else{ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,0,W,ph);ctx.globalAlpha=.16;contain(logo(),W/2,130,760,520,'center');ctx.globalAlpha=1;txt('Add a player photo',W/2,ph-60,{c:ink,w:600,s:26,fam:'Inter',al:'center',a:.6})}
+  ctx.save();ctx.font=F(700,28);if('letterSpacing' in ctx)ctx.letterSpacing='4px';const tl=teamLine(),tw=Math.min(ctx.measureText(tl).width,560);ctx.restore();
+  const bw=tw+130,bx=W-64-bw;rrect(bx,64,bw,76,38,S.c1);contain(logo(),bx+20,72,64,60);txt(tl,bx+100,113,{c:ink,w:700,s:28,ls:4,max:560});
+  ctx.fillStyle=S.c2;ctx.fillRect(0,ph,W,8);
+  txt('MEDALIST',72,ph+98,{c:S.c2,w:700,s:40,ls:10});
+  txt(c.med?c.med.name.toUpperCase():'—',72,ph+240,{c:ink,w:800,s:156,max:W-144});
+  if(c.med){
+    const sw=txt(String(c.med.s),72,ph+400,{c:ink,w:800,s:128});
+    const d=c.med.s-par,pt=d===0?'EVEN PAR':Math.abs(d)+(d>0?' OVER':' UNDER');
+    const pw=txt(pt,72+sw+18,ph+398,{c:S.c2,w:700,s:44});
+    const bx2=72+sw+18+pw+56;
+    if(bx2<W-260){txt('TEAM',bx2,ph+340,{c:ink,w:600,s:20,ls:3,fam:'Inter',a:.7});txt(c.total+(S.place?' · '+S.place.split(' ')[0].toUpperCase():''),bx2,ph+396,{c:ink,w:700,s:48,max:W-72-bx2})}
+  }
+  txt(eventLine(true),72,H-(S.plan==='free'?70:52),{c:ink,w:500,s:28,fam:'Inter',a:.8,max:W-144});
+  freeMark(W,H);
+}
+function drawStory(){
+  const W=1080,H=1920,ink=on(S.c1),c=calc(),ph=540;cv.width=W;cv.height=H;
+  ctx.fillStyle=S.c1;ctx.fillRect(0,0,W,H);
+  if(photo)cover(photo,0,0,W,ph);else{ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(0,0,W,ph);ctx.globalAlpha=.16;contain(logo(),W/2,150,700,400,'center');ctx.globalAlpha=1}
+  ctx.fillStyle=S.c2;ctx.fillRect(0,ph,W,8);
+  rrect(W/2-56,70,112,84,18,S.c1);contain(logo(),W/2,78,92,68,'center');
+  txt(teamLine(),80,ph+110,{c:ink,w:700,s:36,ls:5,max:W-160-200});
+  txt(dateStr(),W-80,ph+110,{c:S.c2,w:600,s:34,ls:3,al:'right'});
+  txt('FINAL',72,ph+290,{c:ink,w:800,s:170});
+  txt('RESULTS',72,ph+440,{c:S.c2,w:800,s:170});
+  txt(eventLine(false),80,ph+505,{c:ink,w:500,s:32,fam:'Inter',a:.8,max:W-160});
+  txt('TEAM SCORE',80,ph+600,{c:S.c2,w:600,s:24,ls:3,fam:'Inter'});
+  const tw=txt(c.L.length?String(c.total):'–',72,ph+770,{c:ink,w:800,s:190});
+  const pw=txt(c.L.length?fmt(c.toPar):'',72+tw+30,ph+700,{c:ink,w:700,s:64});
+  if(S.place)txt(S.place.toUpperCase(),72+tw+30,ph+770,{c:ink,w:600,s:52,a:.75,max:W-72-tw-30-80});
+  const rows=Math.min(c.L.length,6),y0=ph+810,barY=H-(S.plan==='free'?250:220),rh=Math.min(64,Math.floor((barY-24-y0)/Math.max(rows,1)));playerRows(c.L,80,y0,W-160,rows,rh,ink);
+  medBar(c,80,barY,W-160,112);
+  freeMark(W,H-20);
+}
+function draw(){
+  const locked=S.plan==='free'&&S.tab!=='results';
+  $('lock').classList.toggle('on',locked);$('stage').classList.toggle('tall',S.tab==='story');
+  ({results:drawResults,medalist:drawMedalist,story:drawStory}[S.tab]||drawResults)();
+  cv.setAttribute('aria-label',S.tab+' graphic for '+teamLine());
+  $('dl').disabled=locked;
+}
+
+async function saveImg(){
+  if(S.plan==='free'&&S.tab!=='results')return;
+  const name=(teamLine()+' '+S.tab).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+  const url=cv.toDataURL('image/png');
+  if(dlcap){try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await dlcap.save({filename:name,data:blob});$('dlNote').textContent='Saved '+name;return}catch(e){}}
+  $('dlgImg').src=url;$('dlg').classList.add('on');$('dlgX').focus();
+}
+
+const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
